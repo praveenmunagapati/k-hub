@@ -1,0 +1,33 @@
+stages:
+  prepare:
+    cmd: python -m src.prepare
+    deps: [src/prepare.py, data/sample_tickets.csv]
+    params: [data]
+    outs: [data/prepared]
+
+  baseline:
+    cmd: python -m src.baseline
+    deps: [src/baseline.py, data/prepared]
+    metrics:
+      - metrics/baseline.json: {cache: false}
+
+  train:
+    cmd: python -m src.train
+    deps: [src/train.py, src/model.py, src/features.py, data/prepared]
+    params: [features, train]
+    outs: [models]
+
+  evaluate:
+    cmd: python -m src.evaluate
+    deps: [src/evaluate.py, src/predictor.py, models, data/prepared]
+    metrics:
+      - metrics/eval.json: {cache: false}
+    outs:
+      - metrics/per_queue.txt: {cache: false}
+
+  gate:
+    cmd: python -m src.gate
+    deps: [src/gate.py, metrics/eval.json, metrics/baseline.json]
+    params: [gate]
+    outs:
+      - metrics/gate.json: {cache: false}
