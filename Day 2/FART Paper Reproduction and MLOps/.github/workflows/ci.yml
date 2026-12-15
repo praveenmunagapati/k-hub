@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-train-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Lint
+        run: ruff check src app monitoring tests deploy scripts
+
+      - name: Unit tests (no model needed)
+        run: pytest -q tests/test_features_model.py
+
+      # CI trains on the 250-molecule sample so the full 5-stage pipeline completes
+      # quickly on CPU, regardless of Colab settings committed in params.yaml.
+      - name: Pipeline on sample data (prepare -> baseline -> train -> evaluate -> gate)
+        run: |
+          python -c "
+          import yaml
+          p = yaml.safe_load(open('params.yaml'))
+          p['data']['source'] = 'sample'
+          p['features']['augmentation'] = False
+          p['features']['augment_val'] = False
+          p['baseline']['tune'] = False
+          p['train']['epochs'] = 4
+          p['train']['lr'] = 1e-4
+          p['eval']['confidence_voting'] = False
+          p['gate']['min_accuracy'] = 0.65
+          p['gate']['min_macro_f1'] = 0.50
+          yaml.safe_dump(p, open('params.yaml', 'w'), sort_keys=False)
+          "
+          dvc repro --force
+        env:
+          MLFLOW_TRACKING_URI: sqlite:///mlflow.db
+
+      - name: API & ONNX parity tests against trained model
+        run: pytest -q tests/test_api.py
+
+      - name: Show metrics
+        run: dvc metrics show
+
+      - name: Build the PyTorch-free ONNX serving image
+        run: docker build -t fart-mlops:ci .
+
+      - name: Smoke test the container
+        run: |
+          docker run -d -p 7860:7860 --name fart fart-mlops:ci
+          for i in $(seq 1 30); do curl -sf localhost:7860/health && break; sleep 2; done
+          curl -sf -X POST localhost:7860/predict -H 'Content-Type: application/json' \
+            -d '{"smiles":"Cn1cnc2c1c(=O)n(C)c(=O)n2C"}'

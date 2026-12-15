@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "checks": {
+    "accuracy 0.890 >= floor 0.85": true,
+    "macro_f1 0.672 >= floor 0.45": true,
+    "accuracy 0.890 >= baseline 0.895 - 0.05": true
+  }
+}

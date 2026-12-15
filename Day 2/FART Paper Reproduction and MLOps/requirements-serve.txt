@@ -1,0 +1,8 @@
+# Only what the running API needs (PyTorch-free ONNX serving image).
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+numpy>=1.26
+onnxruntime>=1.18
+tokenizers>=0.19
+rdkit>=2024.3

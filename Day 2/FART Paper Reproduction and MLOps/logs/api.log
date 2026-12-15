@@ -1,0 +1,441 @@
+INFO:     Started server process [34022]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49726 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45644 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45654 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+{"level":"INFO","msg":{"ts": "2026-12-15T08:34:44.505058+00:00", "smiles_length": 78, "atom_count": 23, "mol_weight": 342.3, "taste": "sweet", "confidence": 0.9992, "latency_ms": 52.98}}
+INFO:     127.0.0.1:51072 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:34:48.636282+00:00", "smiles_length": 78, "atom_count": 23, "mol_weight": 342.3, "taste": "sweet", "confidence": 0.9989, "latency_ms": 429.33}}
+INFO:     127.0.0.1:51078 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:34:50.654514+00:00", "smiles_length": 78, "atom_count": 23, "mol_weight": 342.3, "taste": "sweet", "confidence": 0.999, "latency_ms": 433.49}}
+INFO:     127.0.0.1:51094 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.358276+00:00", "smiles_length": 50, "atom_count": 28, "mol_weight": 392.46, "taste": "sweet", "confidence": 0.9992, "latency_ms": 56.24}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.396869+00:00", "smiles_length": 27, "atom_count": 19, "mol_weight": 278.35, "taste": "sweet", "confidence": 0.999, "latency_ms": 34.49}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.445577+00:00", "smiles_length": 46, "atom_count": 26, "mol_weight": 383.43, "taste": "sweet", "confidence": 0.9983, "latency_ms": 45.85}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.469372+00:00", "smiles_length": 14, "atom_count": 9, "mol_weight": 120.15, "taste": "undefined", "confidence": 0.4843, "latency_ms": 21.37}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.512694+00:00", "smiles_length": 41, "atom_count": 23, "mol_weight": 410.19, "taste": "sweet", "confidence": 0.9965, "latency_ms": 40.72}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.577016+00:00", "smiles_length": 62, "atom_count": 34, "mol_weight": 480.47, "taste": "sweet", "confidence": 0.9994, "latency_ms": 61.52}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.609710+00:00", "smiles_length": 18, "atom_count": 13, "mol_weight": 182.22, "taste": "undefined", "confidence": 0.5224, "latency_ms": 29.55}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.691445+00:00", "smiles_length": 72, "atom_count": 43, "mol_weight": 606.67, "taste": "sweet", "confidence": 0.9987, "latency_ms": 78.57}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.718464+00:00", "smiles_length": 11, "atom_count": 9, "mol_weight": 140.21, "taste": "undefined", "confidence": 0.9928, "latency_ms": 23.95}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.763019+00:00", "smiles_length": 39, "atom_count": 22, "mol_weight": 320.29, "taste": "sweet", "confidence": 0.9905, "latency_ms": 41.87}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.797144+00:00", "smiles_length": 29, "atom_count": 14, "mol_weight": 265.56, "taste": "undefined", "confidence": 0.7579, "latency_ms": 31.71}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.859521+00:00", "smiles_length": 57, "atom_count": 33, "mol_weight": 462.41, "taste": "sweet", "confidence": 0.9883, "latency_ms": 59.55}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:28.978820+00:00", "smiles_length": 119, "atom_count": 66, "mol_weight": 941.12, "taste": "sweet", "confidence": 0.9993, "latency_ms": 115.94}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.026521+00:00", "smiles_length": 42, "atom_count": 25, "mol_weight": 347.42, "taste": "sweet", "confidence": 0.9979, "latency_ms": 44.42}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.051574+00:00", "smiles_length": 13, "atom_count": 12, "mol_weight": 170.3, "taste": "undefined", "confidence": 0.9663, "latency_ms": 22.4}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.089745+00:00", "smiles_length": 31, "atom_count": 18, "mol_weight": 260.29, "taste": "sweet", "confidence": 0.9771, "latency_ms": 35.62}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.118649+00:00", "smiles_length": 20, "atom_count": 12, "mol_weight": 178.18, "taste": "sweet", "confidence": 0.9986, "latency_ms": 26.39}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.161776+00:00", "smiles_length": 35, "atom_count": 24, "mol_weight": 338.44, "taste": "undefined", "confidence": 0.7806, "latency_ms": 40.54}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.233864+00:00", "smiles_length": 75, "atom_count": 43, "mol_weight": 608.55, "taste": "sweet", "confidence": 0.9988, "latency_ms": 68.95}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.291483+00:00", "smiles_length": 41, "atom_count": 23, "mol_weight": 410.12, "taste": "sweet", "confidence": 0.9989, "latency_ms": 54.63}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.368820+00:00", "smiles_length": 72, "atom_count": 38, "mol_weight": 528.56, "taste": "sweet", "confidence": 0.9988, "latency_ms": 73.22}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.398501+00:00", "smiles_length": 20, "atom_count": 11, "mol_weight": 152.24, "taste": "undefined", "confidence": 0.8147, "latency_ms": 26.87}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.428007+00:00", "smiles_length": 17, "atom_count": 12, "mol_weight": 165.19, "taste": "sweet", "confidence": 0.6884, "latency_ms": 26.87}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.499419+00:00", "smiles_length": 73, "atom_count": 43, "mol_weight": 610.52, "taste": "sweet", "confidence": 0.9982, "latency_ms": 68.52}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.612779+00:00", "smiles_length": 122, "atom_count": 69, "mol_weight": 983.2, "taste": "sweet", "confidence": 0.9981, "latency_ms": 109.96}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.690382+00:00", "smiles_length": 77, "atom_count": 38, "mol_weight": 526.54, "taste": "bitter", "confidence": 0.9961, "latency_ms": 74.47}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.781749+00:00", "smiles_length": 79, "atom_count": 45, "mol_weight": 640.55, "taste": "sweet", "confidence": 0.998, "latency_ms": 87.75}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.817196+00:00", "smiles_length": 14, "atom_count": 9, "mol_weight": 141.19, "taste": "undefined", "confidence": 0.9822, "latency_ms": 29.12}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.900639+00:00", "smiles_length": 56, "atom_count": 32, "mol_weight": 450.4, "taste": "sweet", "confidence": 0.9732, "latency_ms": 79.69}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.953394+00:00", "smiles_length": 46, "atom_count": 28, "mol_weight": 416.38, "taste": "sweet", "confidence": 0.9993, "latency_ms": 49.54}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:29.982123+00:00", "smiles_length": 24, "atom_count": 9, "mol_weight": 142.09, "taste": "undefined", "confidence": 0.7396, "latency_ms": 26.26}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.000655+00:00", "smiles_length": 3, "atom_count": 3, "mol_weight": 80.18, "taste": "undefined", "confidence": 0.9942, "latency_ms": 16.41}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.028153+00:00", "smiles_length": 23, "atom_count": 11, "mol_weight": 170.24, "taste": "bitter", "confidence": 0.9353, "latency_ms": 25.15}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.160067+00:00", "smiles_length": 142, "atom_count": 77, "mol_weight": 1101.24, "taste": "sweet", "confidence": 0.9992, "latency_ms": 128.58}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.231468+00:00", "smiles_length": 67, "atom_count": 37, "mol_weight": 521.57, "taste": "sweet", "confidence": 0.9996, "latency_ms": 68.4}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.289716+00:00", "smiles_length": 58, "atom_count": 33, "mol_weight": 466.4, "taste": "sweet", "confidence": 0.9943, "latency_ms": 55.01}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.379305+00:00", "smiles_length": 72, "atom_count": 42, "mol_weight": 594.52, "taste": "sweet", "confidence": 0.9989, "latency_ms": 86.44}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.428080+00:00", "smiles_length": 43, "atom_count": 25, "mol_weight": 351.36, "taste": "sweet", "confidence": 0.998, "latency_ms": 45.73}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.453277+00:00", "smiles_length": 15, "atom_count": 11, "mol_weight": 156.22, "taste": "undefined", "confidence": 0.8554, "latency_ms": 22.66}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.508759+00:00", "smiles_length": 56, "atom_count": 31, "mol_weight": 454.51, "taste": "sweet", "confidence": 0.9992, "latency_ms": 52.95}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.540893+00:00", "smiles_length": 23, "atom_count": 16, "mol_weight": 216.24, "taste": "undefined", "confidence": 0.7457, "latency_ms": 29.48}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.611744+00:00", "smiles_length": 65, "atom_count": 35, "mol_weight": 494.5, "taste": "sweet", "confidence": 0.9995, "latency_ms": 67.79}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.667151+00:00", "smiles_length": 44, "atom_count": 27, "mol_weight": 370.41, "taste": "sweet", "confidence": 0.9945, "latency_ms": 52.0}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.778137+00:00", "smiles_length": 123, "atom_count": 68, "mol_weight": 971.14, "taste": "sweet", "confidence": 0.9989, "latency_ms": 107.28}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.838505+00:00", "smiles_length": 57, "atom_count": 32, "mol_weight": 449.51, "taste": "sweet", "confidence": 0.9995, "latency_ms": 57.36}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.877719+00:00", "smiles_length": 32, "atom_count": 27, "mol_weight": 382.64, "taste": "sweet", "confidence": 0.4601, "latency_ms": 36.41}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:30.990149+00:00", "smiles_length": 124, "atom_count": 66, "mol_weight": 943.05, "taste": "sweet", "confidence": 0.9987, "latency_ms": 109.14}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.023208+00:00", "smiles_length": 26, "atom_count": 14, "mol_weight": 194.32, "taste": "undefined", "confidence": 0.7138, "latency_ms": 30.31}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.065567+00:00", "smiles_length": 35, "atom_count": 20, "mol_weight": 279.3, "taste": "sweet", "confidence": 0.9968, "latency_ms": 39.74}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.098315+00:00", "smiles_length": 24, "atom_count": 13, "mol_weight": 306.05, "taste": "sweet", "confidence": 0.9985, "latency_ms": 30.29}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.159868+00:00", "smiles_length": 59, "atom_count": 34, "mol_weight": 551.24, "taste": "sweet", "confidence": 0.9988, "latency_ms": 58.88}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.285026+00:00", "smiles_length": 135, "atom_count": 75, "mol_weight": 1075.29, "taste": "sweet", "confidence": 0.9807, "latency_ms": 121.73}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.357717+00:00", "smiles_length": 67, "atom_count": 36, "mol_weight": 510.46, "taste": "sweet", "confidence": 0.9992, "latency_ms": 69.3}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.390224+00:00", "smiles_length": 12, "atom_count": 8, "mol_weight": 114.14, "taste": "undefined", "confidence": 0.8154, "latency_ms": 29.3}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.441841+00:00", "smiles_length": 42, "atom_count": 25, "mol_weight": 347.42, "taste": "sweet", "confidence": 0.9979, "latency_ms": 48.75}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.484829+00:00", "smiles_length": 40, "atom_count": 22, "mol_weight": 363.19, "taste": "sweet", "confidence": 0.9989, "latency_ms": 40.1}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.508653+00:00", "smiles_length": 12, "atom_count": 10, "mol_weight": 175.32, "taste": "undefined", "confidence": 0.9885, "latency_ms": 21.49}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.637641+00:00", "smiles_length": 144, "atom_count": 79, "mol_weight": 1135.26, "taste": "sweet", "confidence": 0.9993, "latency_ms": 125.65}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.775958+00:00", "smiles_length": 145, "atom_count": 80, "mol_weight": 1147.31, "taste": "sweet", "confidence": 0.9992, "latency_ms": 134.3}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.811175+00:00", "smiles_length": 25, "atom_count": 20, "mol_weight": 284.44, "taste": "bitter", "confidence": 0.8972, "latency_ms": 32.08}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.850776+00:00", "smiles_length": 32, "atom_count": 16, "mol_weight": 262.71, "taste": "undefined", "confidence": 0.8431, "latency_ms": 36.86}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.884190+00:00", "smiles_length": 24, "atom_count": 14, "mol_weight": 208.21, "taste": "sweet", "confidence": 0.999, "latency_ms": 30.96}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:31.949519+00:00", "smiles_length": 60, "atom_count": 33, "mol_weight": 463.54, "taste": "sweet", "confidence": 0.9994, "latency_ms": 62.69}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.022231+00:00", "smiles_length": 76, "atom_count": 38, "mol_weight": 528.55, "taste": "bitter", "confidence": 0.9957, "latency_ms": 68.94}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.085126+00:00", "smiles_length": 64, "atom_count": 37, "mol_weight": 520.63, "taste": "sweet", "confidence": 0.9995, "latency_ms": 60.06}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.114246+00:00", "smiles_length": 22, "atom_count": 13, "mol_weight": 214.6, "taste": "sweet", "confidence": 0.9987, "latency_ms": 26.66}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.231470+00:00", "smiles_length": 125, "atom_count": 66, "mol_weight": 939.06, "taste": "sweet", "confidence": 0.9987, "latency_ms": 113.86}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.277294+00:00", "smiles_length": 37, "atom_count": 24, "mol_weight": 334.42, "taste": "sweet", "confidence": 0.9946, "latency_ms": 42.75}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.321161+00:00", "smiles_length": 35, "atom_count": 20, "mol_weight": 279.3, "taste": "sweet", "confidence": 0.9958, "latency_ms": 40.52}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.381963+00:00", "smiles_length": 56, "atom_count": 32, "mol_weight": 448.38, "taste": "sweet", "confidence": 0.994, "latency_ms": 57.29}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.549723+00:00", "smiles_length": 155, "atom_count": 87, "mol_weight": 1251.46, "taste": "sweet", "confidence": 0.9986, "latency_ms": 163.75}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.597780+00:00", "smiles_length": 39, "atom_count": 23, "mol_weight": 338.35, "taste": "sweet", "confidence": 0.999, "latency_ms": 44.5}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.642697+00:00", "smiles_length": 38, "atom_count": 23, "mol_weight": 345.25, "taste": "sweet", "confidence": 0.9987, "latency_ms": 41.46}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.732711+00:00", "smiles_length": 94, "atom_count": 52, "mol_weight": 716.6, "taste": "bitter", "confidence": 0.9311, "latency_ms": 86.43}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.803283+00:00", "smiles_length": 70, "atom_count": 43, "mol_weight": 614.55, "taste": "sweet", "confidence": 0.9893, "latency_ms": 67.32}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.838118+00:00", "smiles_length": 25, "atom_count": 15, "mol_weight": 222.24, "taste": "sweet", "confidence": 0.9989, "latency_ms": 32.17}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.905663+00:00", "smiles_length": 65, "atom_count": 36, "mol_weight": 505.62, "taste": "sweet", "confidence": 0.9995, "latency_ms": 64.87}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:32.964594+00:00", "smiles_length": 52, "atom_count": 28, "mol_weight": 390.43, "taste": "bitter", "confidence": 0.9465, "latency_ms": 55.95}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.025424+00:00", "smiles_length": 64, "atom_count": 35, "mol_weight": 492.57, "taste": "sweet", "confidence": 0.9996, "latency_ms": 57.94}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.068370+00:00", "smiles_length": 44, "atom_count": 21, "mol_weight": 294.31, "taste": "sweet", "confidence": 0.9975, "latency_ms": 40.28}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.114332+00:00", "smiles_length": 40, "atom_count": 23, "mol_weight": 347.22, "taste": "sweet", "confidence": 0.9899, "latency_ms": 43.33}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.174046+00:00", "smiles_length": 53, "atom_count": 30, "mol_weight": 507.25, "taste": "sweet", "confidence": 0.9982, "latency_ms": 57.0}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.216193+00:00", "smiles_length": 37, "atom_count": 23, "mol_weight": 342.34, "taste": "sweet", "confidence": 0.9993, "latency_ms": 39.6}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.276906+00:00", "smiles_length": 61, "atom_count": 33, "mol_weight": 464.38, "taste": "sweet", "confidence": 0.9943, "latency_ms": 57.91}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.349336+00:00", "smiles_length": 76, "atom_count": 42, "mol_weight": 594.52, "taste": "sweet", "confidence": 0.9978, "latency_ms": 69.17}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.373070+00:00", "smiles_length": 9, "atom_count": 6, "mol_weight": 86.13, "taste": "undefined", "confidence": 0.6157, "latency_ms": 21.2}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.425313+00:00", "smiles_length": 43, "atom_count": 26, "mol_weight": 391.28, "taste": "sweet", "confidence": 0.9987, "latency_ms": 49.35}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.462619+00:00", "smiles_length": 19, "atom_count": 19, "mol_weight": 270.5, "taste": "undefined", "confidence": 0.9321, "latency_ms": 34.84}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.521222+00:00", "smiles_length": 48, "atom_count": 27, "mol_weight": 377.49, "taste": "sweet", "confidence": 0.998, "latency_ms": 55.14}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.551345+00:00", "smiles_length": 19, "atom_count": 11, "mol_weight": 162.14, "taste": "sweet", "confidence": 0.9987, "latency_ms": 27.2}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.607796+00:00", "smiles_length": 55, "atom_count": 33, "mol_weight": 488.44, "taste": "sweet", "confidence": 0.9988, "latency_ms": 53.65}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.687813+00:00", "smiles_length": 79, "atom_count": 49, "mol_weight": 688.81, "taste": "sweet", "confidence": 0.7858, "latency_ms": 76.93}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.768752+00:00", "smiles_length": 81, "atom_count": 45, "mol_weight": 638.58, "taste": "sweet", "confidence": 0.998, "latency_ms": 77.59}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.799134+00:00", "smiles_length": 21, "atom_count": 13, "mol_weight": 194.18, "taste": "sweet", "confidence": 0.9989, "latency_ms": 27.74}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.839133+00:00", "smiles_length": 32, "atom_count": 19, "mol_weight": 264.37, "taste": "bitter", "confidence": 0.9925, "latency_ms": 37.25}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.872810+00:00", "smiles_length": 26, "atom_count": 16, "mol_weight": 238.24, "taste": "sweet", "confidence": 0.999, "latency_ms": 31.14}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:33.936712+00:00", "smiles_length": 63, "atom_count": 38, "mol_weight": 536.63, "taste": "sweet", "confidence": 0.9995, "latency_ms": 60.98}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:34.012134+00:00", "smiles_length": 74, "atom_count": 41, "mol_weight": 576.65, "taste": "sweet", "confidence": 0.9994, "latency_ms": 72.01}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:34.064275+00:00", "smiles_length": 49, "atom_count": 27, "mol_weight": 378.43, "taste": "sweet", "confidence": 0.9992, "latency_ms": 49.17}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:34.107885+00:00", "smiles_length": 37, "atom_count": 22, "mol_weight": 310.31, "taste": "sweet", "confidence": 0.9955, "latency_ms": 40.46}}
+INFO:     127.0.0.1:34684 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:37.525437+00:00", "smiles_length": 26, "atom_count": 13, "mol_weight": 192.12, "taste": "umami", "confidence": 0.3915, "latency_ms": 629.72}}
+INFO:     127.0.0.1:33160 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:41.771585+00:00", "smiles_length": 26, "atom_count": 13, "mol_weight": 192.12, "taste": "umami", "confidence": 0.4403, "latency_ms": 389.11}}
+INFO:     127.0.0.1:37492 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:45.961175+00:00", "smiles_length": 23, "atom_count": 10, "mol_weight": 147.13, "taste": "umami", "confidence": 0.615, "latency_ms": 371.84}}
+INFO:     127.0.0.1:37502 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:48.971395+00:00", "smiles_length": 26, "atom_count": 13, "mol_weight": 192.12, "taste": "umami", "confidence": 0.4501, "latency_ms": 461.42}}
+INFO:     127.0.0.1:37518 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:46:57.063741+00:00", "smiles_length": 26, "atom_count": 14, "mol_weight": 194.19, "taste": "bitter", "confidence": 0.9954, "latency_ms": 810.74}}
+INFO:     127.0.0.1:33812 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:48:23.548383+00:00", "smiles_length": 16, "atom_count": 11, "mol_weight": 152.15, "taste": "sweet", "confidence": 0.7519, "latency_ms": 349.87}}
+INFO:     127.0.0.1:43216 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:48:29.255007+00:00", "smiles_length": 16, "atom_count": 11, "mol_weight": 152.15, "taste": "sweet", "confidence": 0.7066, "latency_ms": 592.17}}
+INFO:     127.0.0.1:43224 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:48:32.221214+00:00", "smiles_length": 16, "atom_count": 11, "mol_weight": 152.15, "taste": "bitter", "confidence": 0.4347, "latency_ms": 33.27}}
+INFO:     127.0.0.1:37040 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:48:34.827527+00:00", "smiles_length": 16, "atom_count": 11, "mol_weight": 152.15, "taste": "bitter", "confidence": 0.4347, "latency_ms": 33.07}}
+INFO:     127.0.0.1:37054 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:48:36.896534+00:00", "smiles_length": 16, "atom_count": 11, "mol_weight": 152.15, "taste": "bitter", "confidence": 0.4347, "latency_ms": 38.36}}
+INFO:     127.0.0.1:37058 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:48:40.207618+00:00", "smiles_length": 78, "atom_count": 23, "mol_weight": 342.3, "taste": "sweet", "confidence": 0.9992, "latency_ms": 78.29}}
+INFO:     127.0.0.1:37060 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:48:45.490443+00:00", "smiles_length": 78, "atom_count": 23, "mol_weight": 342.3, "taste": "sweet", "confidence": 0.9991, "latency_ms": 1239.37}}
+INFO:     127.0.0.1:33082 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:19.496315+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 84.21}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:19.614375+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 111.79}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:19.699511+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 81.2}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:19.770403+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 67.72}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:19.852169+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 77.63}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:19.958586+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 100.82}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.065740+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 102.71}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.135045+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 65.89}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.240088+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 101.38}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.309648+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 66.43}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.393800+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 80.68}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.517601+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 118.82}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.596288+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 74.83}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.705120+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 105.19}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.771871+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 63.57}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.881436+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 105.99}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:20.955543+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 70.93}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.028857+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 69.68}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.094759+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 62.78}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.172499+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 73.95}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.244600+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 68.4}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.362147+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 113.85}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.437202+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 70.86}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.522483+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 81.88}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.609271+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 78.8}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.682551+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 68.7}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.788258+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 101.95}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.863679+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 71.4}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:21.941919+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 75.18}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.015101+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 69.63}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.125801+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 107.05}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.195666+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 66.49}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.276954+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 77.69}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.398000+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 116.01}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.492059+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 90.43}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.605057+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 109.27}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.722616+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 113.72}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.797871+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 71.37}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.863964+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 62.8}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:22.938723+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 71.55}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.017773+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 75.07}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.093880+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 72.47}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.169003+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 71.87}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.272110+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 99.4}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.344658+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 69.42}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.419331+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 71.06}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.519228+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 96.32}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.583822+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 61.39}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.694385+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 107.03}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.764677+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 67.1}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.839853+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 71.9}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:23.950226+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 106.6}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:24.031842+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 77.75}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:24.157818+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 121.01}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:24.271644+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 108.53}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:24.397288+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 121.33}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:24.478471+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 76.85}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:24.581208+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 98.31}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:24.657665+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 72.93}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:24.742024+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 80.74}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:24.820275+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 74.5}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:24.912468+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 83.67}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.029128+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 112.48}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.108336+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 75.5}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.164021+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 52.61}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.233237+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 65.32}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.294175+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 57.66}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.355733+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 58.49}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.418529+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 59.69}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.470541+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 49.09}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.529993+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 56.52}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.613073+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 80.08}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.671323+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 55.39}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.730471+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 56.05}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.789345+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 55.63}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.842043+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 49.99}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.938846+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 93.01}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:25.999507+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 57.0}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.055660+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 52.76}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.133559+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 74.61}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.186495+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 49.91}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.245609+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 55.85}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.326833+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 77.74}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.380318+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 50.57}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.463449+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 80.19}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.545750+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 79.25}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.637166+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 88.1}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.701883+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 62.02}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.761707+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 56.78}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.812994+00:00", "smiles_length": 48, "atom_count": 25, "mol_weight": 377.14, "taste": "sweet", "confidence": 0.7323, "latency_ms": 48.45}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.888046+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 72.2}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:26.960876+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 70.1}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:27.018510+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 54.54}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:27.100469+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 78.88}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:27.184776+00:00", "smiles_length": 109, "atom_count": 49, "mol_weight": 683.8, "taste": "sweet", "confidence": 0.9989, "latency_ms": 81.16}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:27.239742+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 52.27}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:27.298133+00:00", "smiles_length": 55, "atom_count": 37, "mol_weight": 540.74, "taste": "bitter", "confidence": 0.4769, "latency_ms": 55.52}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:27.356719+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 54.63}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:27.432798+00:00", "smiles_length": 78, "atom_count": 67, "mol_weight": 947.61, "taste": "undefined", "confidence": 0.7738, "latency_ms": 73.07}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+{"level":"INFO","msg":{"ts": "2026-12-15T08:51:27.489856+00:00", "smiles_length": 55, "atom_count": 36, "mol_weight": 490.55, "taste": "bitter", "confidence": 0.8297, "latency_ms": 53.68}}
+INFO:     127.0.0.1:47276 - "POST /predict HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [34022]

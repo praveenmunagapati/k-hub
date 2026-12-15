@@ -1,0 +1,41 @@
+data:
+  source: fart_sanitized
+  use_alt_test: false
+  val_size: 0.15
+  test_size: 0.15
+  seed: 42
+features:
+  smiles_col: canonical
+  augmentation: true
+  augmentation_factor: 10
+  augment_val: false
+  fp_bits: 1024
+  fp_radius: 2
+baseline:
+  model: xgboost
+  tune: false
+  n_estimators: 150
+  max_depth: 10
+  learning_rate: 0.1
+  subsample: 0.8
+  seed: 101
+train:
+  model_checkpoint: seyonec/SMILES_tokenized_PubChem_shard00_160k
+  max_length: 256
+  epochs: 2
+  lr: 1.0e-05
+  batch_size: 16
+  weight_decay: 0.01
+  class_weights: false
+  fp16: true
+  seed: 42
+  max_steps: -1
+eval:
+  batch_size: 32
+  confidence_voting: false
+  min_votes: 10
+gate:
+  min_accuracy: 0.85
+  min_macro_f1: 0.45
+  max_gap_to_baseline: 0.05
+  register: true
