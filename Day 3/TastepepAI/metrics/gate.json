@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "checks": {
+    "tox_mcc 0.561 >= floor 0.52": true,
+    "tox_accuracy 0.778 >= floor 0.75": true,
+    "tox_mcc 0.561 >= baseline 0.519 - 0.02": true,
+    "vae_validity 0.997 >= floor 0.7": true,
+    "vae_nontoxic_rate 0.800 >= floor 0.5": true
+  }
+}

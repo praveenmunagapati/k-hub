@@ -1,0 +1,56 @@
+# All tunable settings for TastePepAI MLOps live here (tracked by DVC).
+#
+# Presets:
+#   CI / fast smoke test: data.source=sample, train.lavae_epochs=30, train.lavae_extend_epochs=20
+#   Paper local CPU:      data.source=tastepepai, train.lavae_epochs=150, train.lavae_extend_epochs=150
+#   Paper Colab T4 GPU:   data.source=tastepepai, train.lavae_epochs=500, train.lavae_extend_epochs=500
+
+data:
+  source: tastepepai          # tastepepai | sample
+  val_size: 0.10              # 10% validation split of toxicity dataset (5,076 -> 508)
+  test_size: 0.10             # 10% held-out test split (508; matches paper ~566 scale)
+  seed: 42
+  sample_taste_n: 240         # used only when source=sample
+  sample_tox_per_class: 200   # used only when source=sample
+
+baseline:
+  model: rf                   # top single model in paper Fig 4A (MCC=0.6231)
+  compare_models: [rf, lgb, xgb, knn, lr]
+  selector_estimators: 100
+  seed: 42
+
+train:
+  # SpepToxPred Model 1 optimal ensemble weights (paper Fig 4A / Section 2.3)
+  tox_weights:
+    rf: 0.3
+    lgb: 0.1
+    xgb: 0.2
+    knn: 0.2
+    lr: 0.2
+  selector_estimators: 100
+  # LA-VAE architecture & loss-supervised adaptive training (paper Section 4.3.2)
+  case_study_pattern: "x10xx,xx01x,xx0x1"   # sweet, salty, umami avoiding bitter (Section 2.4)
+  latent_dim: 2000
+  conv_filters: 32
+  dropout_rate: 0.0
+  l1_reg: 0.0
+  lavae_epochs: 150           # set 500 on GPU for exact paper epoch budget
+  lavae_extend_epochs: 150
+  lavae_batch_size: 16
+  lavae_lr: 0.001
+  quantize_onnx: false        # FP32 LA-VAE ONNX is already ~5.5 MB/file with zero accuracy loss
+  seed: 42
+
+eval:
+  n_generate: 1000            # latent samples per evaluation run (paper production: 10000)
+  top_fraction: 0.25          # top 25% by bilateral k=5 latent distance differential
+  cluster_threshold: 70.0     # Needleman-Wunsch similarity graph edge threshold (%)
+  max_candidates: 50
+
+gate:
+  min_tox_mcc: 0.52           # leak-free 80/10/10 held-out test floor (val ~0.62, test ~0.55)
+  min_tox_accuracy: 0.75      # release floor for SpepToxPred held-out accuracy
+  max_gap_to_baseline: 0.02   # ensemble MCC must match or beat best single-model baseline
+  min_vae_validity: 0.70      # minimum fraction of LA-VAE outputs forming valid 2-14 AA peptides
+  min_nontoxic_rate: 0.50     # minimum fraction of screened candidates predicted Non-toxic
+  register: true

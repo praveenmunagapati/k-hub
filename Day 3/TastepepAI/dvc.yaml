@@ -1,0 +1,41 @@
+stages:
+  prepare:
+    cmd: python -m src.prepare
+    deps:
+      - src/prepare.py
+      - data/raw/Input_taste_peptides.fasta
+      - data/raw/pos_train.fasta
+      - data/raw/neg_train.fasta
+      - data/raw/all_test.fasta
+    params: [data]
+    outs: [data/prepared]
+
+  baseline:
+    cmd: python -m src.baseline
+    deps: [src/baseline.py, src/model.py, src/features.py, data/prepared]
+    params: [baseline]
+    metrics:
+      - metrics/baseline.json: {cache: false}
+
+  train:
+    cmd: python -m src.train
+    deps: [src/train.py, src/model.py, src/features.py, src/mlflow_model.py, data/prepared]
+    params: [data, train]
+    outs: [models]
+
+  evaluate:
+    cmd: python -m src.evaluate
+    deps: [src/evaluate.py, src/predictor.py, src/features.py, models, data/prepared]
+    params: [train, eval]
+    metrics:
+      - metrics/eval.json: {cache: false}
+    outs:
+      - metrics/eval_report.txt: {cache: false}
+      - metrics/generated_candidates.csv: {cache: false}
+
+  gate:
+    cmd: python -m src.gate
+    deps: [src/gate.py, metrics/eval.json, metrics/baseline.json]
+    params: [gate]
+    outs:
+      - metrics/gate.json: {cache: false}

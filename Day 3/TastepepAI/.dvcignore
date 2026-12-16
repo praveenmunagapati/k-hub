@@ -1,0 +1,14 @@
+.git
+.dvc/cache
+mlruns
+mlartifacts
+mlflow.db
+logs
+reports
+tests
+paper
+notebooks
+__pycache__
+*.pyc
+.venv
+build

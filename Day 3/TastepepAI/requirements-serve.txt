@@ -1,0 +1,7 @@
+# Serving-only dependencies for Render (512 MB free tier): no PyTorch, no TensorFlow, no scikit-learn.
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+numpy>=1.26
+onnxruntime>=1.18
+biopython>=1.83

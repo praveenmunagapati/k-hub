@@ -1,0 +1,228 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m src.prepare
+    deps:
+    - path: data/raw/Input_taste_peptides.fasta
+      hash: md5
+      md5: 1b63f16c230f58ea652ace06f0449ff4
+      size: 17906
+    - path: data/raw/all_test.fasta
+      hash: md5
+      md5: 2453bc5b89625f415e037a667b3f5c3b
+      size: 6006
+    - path: data/raw/neg_train.fasta
+      hash: md5
+      md5: e1f4c4b3d5a9dd7f5d2ed68bdb8faf51
+      size: 69102
+    - path: data/raw/pos_train.fasta
+      hash: md5
+      md5: c9c3626dd2da9af331bc75673da3efc4
+      size: 70196
+    - path: src/prepare.py
+      hash: md5
+      md5: 51d4545068a23a12d509a4eb3eb4a087
+      size: 5289
+    params:
+      params.yaml:
+        data:
+          source: tastepepai
+          val_size: 0.1
+          test_size: 0.1
+          seed: 42
+          sample_taste_n: 240
+          sample_tox_per_class: 200
+    outs:
+    - path: data/prepared
+      hash: md5
+      md5: 95d5b92815187418cd425223a9fff622.dir
+      size: 189634
+      nfiles: 5
+  baseline:
+    cmd: python -m src.baseline
+    deps:
+    - path: data/prepared
+      hash: md5
+      md5: 95d5b92815187418cd425223a9fff622.dir
+      size: 189634
+      nfiles: 5
+    - path: src/baseline.py
+      hash: md5
+      md5: c7e2ccb001f2d33ff01bf1a9bbb61a31
+      size: 3850
+    - path: src/features.py
+      hash: md5
+      md5: efa230c794352b56b304207ca8f97ec8
+      size: 26643
+    - path: src/model.py
+      hash: md5
+      md5: 8f02b45e7361f3f8159d15619120d90b
+      size: 15000
+    params:
+      params.yaml:
+        baseline:
+          model: rf
+          compare_models:
+          - rf
+          - lgb
+          - xgb
+          - knn
+          - lr
+          selector_estimators: 100
+          seed: 42
+    outs:
+    - path: metrics/baseline.json
+      hash: md5
+      md5: a097b3d43acd66dc509d2441f4749d44
+      size: 2497
+  train:
+    cmd: python -m src.train
+    deps:
+    - path: data/prepared
+      hash: md5
+      md5: 95d5b92815187418cd425223a9fff622.dir
+      size: 189634
+      nfiles: 5
+    - path: src/features.py
+      hash: md5
+      md5: efa230c794352b56b304207ca8f97ec8
+      size: 26643
+    - path: src/mlflow_model.py
+      hash: md5
+      md5: b434f838e462463c66e08813035fb56c
+      size: 808
+    - path: src/model.py
+      hash: md5
+      md5: 8f02b45e7361f3f8159d15619120d90b
+      size: 15000
+    - path: src/train.py
+      hash: md5
+      md5: 73ca0868c1f03ac3596ce730645b5ac7
+      size: 10354
+    params:
+      params.yaml:
+        data:
+          source: tastepepai
+          val_size: 0.1
+          test_size: 0.1
+          seed: 42
+          sample_taste_n: 240
+          sample_tox_per_class: 200
+        train:
+          tox_weights:
+            rf: 0.3
+            lgb: 0.1
+            xgb: 0.2
+            knn: 0.2
+            lr: 0.2
+          selector_estimators: 100
+          case_study_pattern: x10xx,xx01x,xx0x1
+          latent_dim: 2000
+          conv_filters: 32
+          dropout_rate: 0.0
+          l1_reg: 0.0
+          lavae_epochs: 150
+          lavae_extend_epochs: 150
+          lavae_batch_size: 16
+          lavae_lr: 0.001
+          quantize_onnx: false
+          seed: 42
+    outs:
+    - path: models
+      hash: md5
+      md5: e4db1f4e9bc8294e28da3ffad7f5576f.dir
+      size: 93748691
+      nfiles: 20
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+    - path: data/prepared
+      hash: md5
+      md5: 95d5b92815187418cd425223a9fff622.dir
+      size: 189634
+      nfiles: 5
+    - path: models
+      hash: md5
+      md5: e4db1f4e9bc8294e28da3ffad7f5576f.dir
+      size: 93748691
+      nfiles: 20
+    - path: src/evaluate.py
+      hash: md5
+      md5: 08d3f8cd4f34adac76ae8fa2864569ee
+      size: 6778
+    - path: src/features.py
+      hash: md5
+      md5: efa230c794352b56b304207ca8f97ec8
+      size: 26643
+    - path: src/predictor.py
+      hash: md5
+      md5: f6e566e1eabef53f3b7414480aa0032c
+      size: 13728
+    params:
+      params.yaml:
+        eval:
+          n_generate: 1000
+          top_fraction: 0.25
+          cluster_threshold: 70.0
+          max_candidates: 50
+        train:
+          tox_weights:
+            rf: 0.3
+            lgb: 0.1
+            xgb: 0.2
+            knn: 0.2
+            lr: 0.2
+          selector_estimators: 100
+          case_study_pattern: x10xx,xx01x,xx0x1
+          latent_dim: 2000
+          conv_filters: 32
+          dropout_rate: 0.0
+          l1_reg: 0.0
+          lavae_epochs: 150
+          lavae_extend_epochs: 150
+          lavae_batch_size: 16
+          lavae_lr: 0.001
+          quantize_onnx: false
+          seed: 42
+    outs:
+    - path: metrics/eval.json
+      hash: md5
+      md5: 76fcfa675c5926583808e5cf2dd33cc0
+      size: 569
+    - path: metrics/eval_report.txt
+      hash: md5
+      md5: e0339ae356093e8fb77b6be3773381d0
+      size: 861
+    - path: metrics/generated_candidates.csv
+      hash: md5
+      md5: 6e2e7d4c369bb632e482d36448662b05
+      size: 7965
+  gate:
+    cmd: python -m src.gate
+    deps:
+    - path: metrics/baseline.json
+      hash: md5
+      md5: a097b3d43acd66dc509d2441f4749d44
+      size: 2497
+    - path: metrics/eval.json
+      hash: md5
+      md5: 76fcfa675c5926583808e5cf2dd33cc0
+      size: 569
+    - path: src/gate.py
+      hash: md5
+      md5: ddb5c6aeae6ded8e2fef8670314a5b97
+      size: 2140
+    params:
+      params.yaml:
+        gate:
+          min_tox_mcc: 0.52
+          min_tox_accuracy: 0.75
+          max_gap_to_baseline: 0.02
+          min_vae_validity: 0.7
+          min_nontoxic_rate: 0.5
+          register: true
+    outs:
+    - path: metrics/gate.json
+      hash: md5
+      md5: d8668cb8a6db8e14a4428f6283e55835
+      size: 281

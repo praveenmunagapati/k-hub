@@ -1,0 +1,18 @@
+{
+  "tox_accuracy": 0.7775590551181102,
+  "tox_precision": 0.8248847926267281,
+  "tox_recall": 0.7047244094488189,
+  "tox_specificity": 0.8503937007874016,
+  "tox_f1": 0.7600849256900213,
+  "tox_mcc": 0.561103207395585,
+  "tox_auroc": 0.8579112158224317,
+  "ms_per_peptide": 2.3565663127448615,
+  "n_tox_test": 508,
+  "vae_validity": 0.997,
+  "vae_novelty_lt50": 0.4,
+  "vae_nontoxic_rate": 0.8,
+  "vae_mean_confidence": 0.9862320000000001,
+  "vae_contrastive_margin": 3.851356,
+  "vae_n_clusters": 145,
+  "all_test_nontoxic_rate": 0.8614457831325302
+}

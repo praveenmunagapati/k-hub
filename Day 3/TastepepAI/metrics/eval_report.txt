@@ -1,0 +1,15 @@
+SpepToxPred Independent Test Evaluation (ONNX Runtime)
+Test set size: 508 (toxic=254, non-toxic=254)
+Ensemble: Acc=0.7776, Prec=0.8249, Recall=0.7047, Spec=0.8504, F1=0.7601, MCC=0.5611, AUROC=0.8579
+
+Per-base-model ONNX breakdown:
+  rf    (w=0.3): MCC=0.5165, Acc=0.7559, F1=0.7384, AUROC=0.8394
+  lgb   (w=0.1): MCC=0.4904, Acc=0.7441, F1=0.7314, AUROC=0.8352
+  xgb   (w=0.2): MCC=0.5368, Acc=0.7677, F1=0.7592, AUROC=0.8452
+  knn   (w=0.2): MCC=0.5395, Acc=0.7697, F1=0.7674, AUROC=0.8180
+  lr    (w=0.2): MCC=0.4343, Acc=0.7146, F1=0.6908, AUROC=0.7650
+
+LA-VAE Generation Evaluation (x10xx,xx01x,xx0x1):
+  Sampled=1000, Valid=997 (0.997), Screened=245, Clusters=145, Top=50
+  Unique=50/50, Novelty (<50% NW)=0.400, Non-toxic pass rate=0.800, Mean confidence=0.9862, Contrastive margin=3.8514
+  Paper all_test.fasta (n=332) non-toxic rate=0.861
