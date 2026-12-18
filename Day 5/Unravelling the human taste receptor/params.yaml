@@ -1,0 +1,26 @@
+# All tunable settings live here. DVC tracks this file, so changing a value
+# and running `dvc repro` re-runs only the stages that depend on it.
+
+data:
+  source: sample        # sample | tickets | ag_news
+  top_queues: 6         # tickets only: keep the N most frequent queues
+  language: en          # tickets only
+  test_size: 0.2
+  seed: 42
+
+features:
+  ngrams: 2             # 1 = bag of words, 2 = add bigrams (paper section 2.2)
+  min_count: 2          # drop words seen fewer times than this
+  buckets: 200000       # hashing buckets for bigrams (paper uses 10M)
+
+train:
+  dim: 10               # hidden size h; the paper uses h = 10
+  epochs: 5
+  lr: 0.5               # SGD with linear decay to 0, as in the paper
+  batch_size: 32
+  seed: 42
+
+gate:                   # release gate checked by src/gate.py (and CI)
+  min_accuracy: 0.80
+  max_gap_to_baseline: 0.03
+  register: true        # register passing models in the MLflow model registry

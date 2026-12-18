@@ -1,0 +1,6 @@
+# Only what the running API needs (keeps the Docker image small).
+# No PyTorch: the API serves the model with NumPy (see src/predictor.py).
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+numpy>=1.26

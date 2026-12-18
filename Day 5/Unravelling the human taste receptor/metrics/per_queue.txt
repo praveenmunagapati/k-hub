@@ -1,0 +1,12 @@
+                      precision    recall  f1-score   support
+
+Billing and Payments      1.000     1.000     1.000        36
+    Customer Service      1.000     1.000     1.000        36
+          IT Support      1.000     1.000     1.000        36
+     Product Support      1.000     1.000     1.000        34
+ Sales and Pre-Sales      1.000     1.000     1.000        35
+   Technical Support      1.000     1.000     1.000        35
+
+            accuracy                          1.000       212
+           macro avg      1.000     1.000     1.000       212
+        weighted avg      1.000     1.000     1.000       212
