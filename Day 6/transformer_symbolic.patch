@@ -1,0 +1,1262 @@
+--- transformer.py
++++ transformer_symbolic.py
+@@ -84,6 +84,11 @@
+ """
+ 
+ from __future__ import annotations
++
++# Neuro-symbolic extension: this preserves the uploaded CPU/reference architecture.
++# New: logic-demo, logic-solve, logic-verify, logic-train-demo.
++# Exact proof checks and differentiable Boolean constraints have distinct semantics.
++# See README.md for limitations, references, and research evaluation requirements.
+ 
+ import argparse
+ import copy
+@@ -2415,7 +2420,7 @@
+ 
+         self.last_aux_loss = aux_total
+         self.last_indexer_loss = idx_total
+-        self._ctx = {"tokens": tokens, "raw_logits": raw}
++        self._ctx = {"tokens": tokens, "raw_logits": raw, "hidden_states": h}
+         return logits
+ 
+     def update_router_biases(self) -> int:
+@@ -2435,7 +2440,13 @@
+                 clipped += 1
+         return clipped
+ 
+-    def backward(self, g_logits: list[list[float]]) -> None:
++    def backward(self, g_logits: list[list[float]], *,
++                 g_hidden: list[list[float]] | None = None) -> None:
++        """Backpropagate LM logits and an optional symbolic-head hidden gradient.
++
++        g_hidden is dL/dh after the final RMSNorm, before the language head.
++        Existing calls remain unchanged; the new path shares the same cache.
++        """
+         if self._ctx is None:
+             raise RuntimeError("ModernTransformer.backward called before forward")
+         ctx = self._ctx
+@@ -2451,7 +2462,14 @@
+         else:
+             g_raw = g_logits
+ 
++        if g_hidden is not None:
++            if len(g_hidden) != len(raw) or any(len(row) != self.config.d_model for row in g_hidden):
++                raise ValueError("g_hidden shape must be [sequence_length][d_model]")
++            if any(not math.isfinite(v) for row in g_hidden for v in row):
++                raise ValueError("g_hidden must contain finite values")
+         gh = self.lm_head.backward(g_raw)
++        if g_hidden is not None:
++            gh = [[a + b for a, b in zip(row, extra)] for row, extra in zip(gh, g_hidden)]
+         gx = self.norm_f.backward(gh)
+         for layer in reversed(self.layers):
+             gx = layer.backward(gx)
+@@ -3687,8 +3705,8 @@
+ 
+ def build_parser() -> argparse.ArgumentParser:
+     parser = argparse.ArgumentParser(
+-        prog="transformer.py",
+-        description="Standalone modern Transformer (pure Python, no dependencies).",
++        prog="transformer_symbolic.py",
++        description="Pure-Python Transformer with trainable symbolic constraints and checked proofs.",
+     )
+     sub = parser.add_subparsers(dest="command")
+ 
+@@ -3753,6 +3771,7 @@
+     p.add_argument("--prompt-len", type=int, default=24)
+     p.add_argument("--tokens", type=int, default=24)
+     p.set_defaults(func=cmd_benchmark)
++    add_logic_commands(sub)
+     return parser
+ 
+ 
+@@ -3768,5 +3787,1189 @@
+     return int(args.func(args))
+ 
+ 
++# =============================================================================
++# 7. Neuro-symbolic research extension (standard library only)
++# =============================================================================
++# The exact executor and the differentiable training objective intentionally have
++# different semantics. Neural probabilities NEVER become accepted facts here.
++# Research background and limitations are documented in README.md.
++
++import hashlib
++import itertools
++import json
++import re
++from collections import defaultdict
++from collections.abc import Callable, Mapping
++
++
++class LogicLimitError(RuntimeError):
++    """A declared reasoning/compilation/decoding budget was exhausted."""
++
++
++class UnsatisfiableConstraints(ValueError):
++    """The Boolean constraint event is empty; no semantic-loss gradient exists."""
++
++
++_SYMBOL_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
++_TERM_RE = re.compile(r"(?:\?[A-Za-z_][A-Za-z0-9_]*|[A-Za-z0-9_]+)\Z")
++_ATOM_RE = re.compile(r"(~?)([A-Za-z_][A-Za-z0-9_]*)\(([^()]*)\)\Z")
++
++
++@dataclass(frozen=True, order=True)
++class Atom:
++    """Function-free relational atom. ~p(a) is explicit negative evidence.
++
++    Variables start with '?'. Constants are opaque symbols, NOT Python values.
++    Explicit negation is not negation-as-failure; missing p does not imply ~p.
++    """
++
++    predicate: str
++    terms: tuple[str, ...] = ()
++    negative: bool = False
++
++    def __post_init__(self) -> None:
++        object.__setattr__(self, "terms", tuple(self.terms))
++        if not isinstance(self.predicate, str) or not _SYMBOL_RE.fullmatch(self.predicate):
++            raise ValueError("invalid predicate name")
++        if len(self.predicate) > 64 or len(self.terms) > 32:
++            raise ValueError("predicate length/arity exceeds reference limits")
++        if type(self.negative) is not bool:
++            raise ValueError("negative must be bool")
++        for term in self.terms:
++            if not isinstance(term, str) or len(term) > 64 or not _TERM_RE.fullmatch(term):
++                raise ValueError(f"invalid term: {term!r}")
++
++    @property
++    def ground(self) -> bool:
++        return not any(t.startswith("?") for t in self.terms)
++
++    @property
++    def key(self) -> tuple[str, int, bool]:
++        return self.predicate, len(self.terms), self.negative
++
++    def opposite(self) -> "Atom":
++        return Atom(self.predicate, self.terms, not self.negative)
++
++    def substitute(self, bindings: Mapping[str, str]) -> "Atom":
++        return Atom(self.predicate, tuple(bindings.get(t, t) for t in self.terms), self.negative)
++
++    def __str__(self) -> str:
++        return ("~" if self.negative else "") + self.predicate + "(" + ",".join(self.terms) + ")"
++
++
++def parse_atom(text: str) -> Atom:
++    if not isinstance(text, str):
++        raise ValueError("atom must be a string")
++    match = _ATOM_RE.fullmatch(text.strip())
++    if not match:
++        raise ValueError(f"expected p(a,?x) or ~p(a), got {text!r}")
++    sign, pred, inner = match.groups()
++    terms = tuple(t.strip() for t in inner.split(",")) if inner.strip() else ()
++    return Atom(pred, terms, bool(sign))
++
++
++def _split_atom_list(text: str) -> tuple[Atom, ...]:
++    parts: list[str] = []
++    depth = 0
++    start = 0
++    for i, char in enumerate(text):
++        if char == "(":
++            depth += 1
++        elif char == ")":
++            depth -= 1
++        elif char == "," and depth == 0:
++            parts.append(text[start:i])
++            start = i + 1
++        if depth < 0 or depth > 1:
++            raise ValueError("unbalanced or nested terms; function symbols are unsupported")
++    if depth:
++        raise ValueError("unbalanced parentheses")
++    parts.append(text[start:])
++    return tuple(parse_atom(p) for p in parts)
++
++
++@dataclass(frozen=True)
++class HornRule:
++    name: str
++    head: Atom
++    body: tuple[Atom, ...]
++
++    def __post_init__(self) -> None:
++        object.__setattr__(self, "body", tuple(self.body))
++        if not isinstance(self.name, str) or not _SYMBOL_RE.fullmatch(self.name):
++            raise ValueError("rule needs a simple identifier")
++        if not isinstance(self.head, Atom) or any(not isinstance(a, Atom) for a in self.body):
++            raise ValueError("rules contain Atom objects")
++        if len(self.body) > 32:
++            raise ValueError("at most 32 premises per reference rule")
++        head_vars = {t for t in self.head.terms if t.startswith("?")}
++        body_vars = {t for a in self.body for t in a.terms if t.startswith("?")}
++        if not head_vars <= body_vars:
++            raise ValueError("unsafe rule: every head variable must occur in a body atom")
++        if len(self.variables) > 32:
++            raise ValueError("too many rule variables")
++
++    @property
++    def variables(self) -> tuple[str, ...]:
++        return tuple(sorted({t for a in (self.head,) + self.body for t in a.terms if t.startswith("?")}))
++
++    def __str__(self) -> str:
++        return f"{self.name}: {self.head}" + (" :- " + ", ".join(map(str, self.body)) if self.body else "") + "."
++
++
++@dataclass(frozen=True)
++class LogicProgram:
++    """Immutable, function-free Horn program with explicit signed predicates."""
++
++    facts: tuple[Atom, ...]
++    rules: tuple[HornRule, ...]
++
++    def __post_init__(self) -> None:
++        object.__setattr__(self, "facts", tuple(sorted(set(self.facts))))
++        object.__setattr__(self, "rules", tuple(sorted(self.rules, key=lambda r: r.name)))
++        if any(not isinstance(a, Atom) or not a.ground for a in self.facts):
++            raise ValueError("all input facts must be ground atoms")
++        if len({r.name for r in self.rules}) != len(self.rules):
++            raise ValueError("duplicate rule name")
++        arities: dict[str, int] = {}
++        for atom in itertools.chain(self.facts, *(r.body + (r.head,) for r in self.rules)):
++            old = arities.setdefault(atom.predicate, len(atom.terms))
++            if old != len(atom.terms):
++                raise ValueError(f"inconsistent arity for {atom.predicate}")
++
++    @classmethod
++    def parse(cls, text: str) -> "LogicProgram":
++        """One fact/rule per line, # comments, optional final period. Never eval."""
++        facts: list[Atom] = []
++        rules: list[HornRule] = []
++        for line_no, raw in enumerate(text.splitlines(), 1):
++            line = raw.split("#", 1)[0].strip()
++            if not line:
++                continue
++            line = line[:-1].rstrip() if line.endswith(".") else line
++            try:
++                if ":-" in line:
++                    lhs, rhs = line.split(":-", 1)
++                    if ":" not in lhs:
++                        raise ValueError("rule must be named: rule_id: head :- body")
++                    name, head = lhs.split(":", 1)
++                    rules.append(HornRule(name.strip(), parse_atom(head.strip()), _split_atom_list(rhs)))
++                elif ":" in line:
++                    name, head = line.split(":", 1)
++                    rules.append(HornRule(name.strip(), parse_atom(head.strip()), ()))
++                else:
++                    facts.append(parse_atom(line))
++            except ValueError as exc:
++                raise ValueError(f"line {line_no}: {exc}") from exc
++        return cls(tuple(facts), tuple(rules))
++
++    @property
++    def fingerprint(self) -> str:
++        payload = {"semantics": "signed-horn-v1", "facts": [str(a) for a in self.facts],
++                   "rules": [str(r) for r in self.rules]}
++        return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++
++    def without_fact(self, fact: Atom | str) -> "LogicProgram":
++        """Counterfactual/retraction: build a NEW program and recompute, never reuse stale proofs."""
++        fact = parse_atom(fact) if isinstance(fact, str) else fact
++        if fact not in self.facts:
++            raise ValueError("cannot remove a fact that is not an input assumption")
++        return LogicProgram(tuple(a for a in self.facts if a != fact), self.rules)
++
++
++@dataclass(frozen=True)
++class ProofStep:
++    atom: Atom
++    rule: str | None = None
++    parents: tuple[int, ...] = ()
++    bindings: tuple[tuple[str, str], ...] = ()
++
++    def __post_init__(self) -> None:
++        object.__setattr__(self, "parents", tuple(self.parents))
++        object.__setattr__(self, "bindings", tuple(tuple(pair) for pair in self.bindings))
++
++
++@dataclass(frozen=True)
++class ProofCertificate:
++    program_hash: str
++    query: Atom
++    steps: tuple[ProofStep, ...]
++    root: int
++
++    def to_dict(self) -> dict[str, Any]:
++        return {"format": "horn-proof-v1", "program_hash": self.program_hash,
++                "query": str(self.query), "root": self.root,
++                "steps": [{"atom": str(s.atom), "rule": s.rule, "parents": list(s.parents),
++                           "bindings": [list(p) for p in s.bindings]} for s in self.steps]}
++
++    @classmethod
++    def from_dict(cls, data: Mapping[str, Any], max_steps: int = 100000) -> "ProofCertificate":
++        if data.get("format") != "horn-proof-v1":
++            raise ValueError("unsupported certificate format")
++        raw = data["steps"]
++        if not isinstance(raw, list) or len(raw) > max_steps:
++            raise ValueError("invalid certificate size")
++        return cls(data["program_hash"], parse_atom(data["query"]),
++                   tuple(ProofStep(parse_atom(s["atom"]), s["rule"], tuple(s["parents"]),
++                                   tuple(tuple(x) for x in s["bindings"])) for s in raw), data["root"])
++
++
++@dataclass(frozen=True)
++class VerificationReport:
++    valid: bool
++    reason: str
++    checked_steps: int
++
++
++def _check_proof_step(program: LogicProgram, rules: Mapping[str, HornRule],
++                      step: ProofStep, previous: Sequence[ProofStep]) -> None:
++    """Small checking kernel: no neural scores and no forward-search algorithm."""
++    if not isinstance(step.atom, Atom) or not step.atom.ground:
++        raise ValueError("proof conclusion must be ground")
++    if step.rule is None:
++        if step.parents or step.bindings or step.atom not in program.facts:
++            raise ValueError("untrusted axiom or malformed fact step")
++        return
++    if step.rule not in rules:
++        raise ValueError("unknown rule")
++    rule = rules[step.rule]
++    if len(step.parents) != len(rule.body):
++        raise ValueError("wrong number of premises")
++    if any(type(i) is not int or i < 0 or i >= len(previous) for i in step.parents):
++        raise ValueError("premise must refer to an earlier proof step")
++    bindings = dict(step.bindings)
++    if len(bindings) != len(step.bindings) or set(bindings) != set(rule.variables):
++        raise ValueError("incomplete, extra, or duplicate substitution")
++    if any(not isinstance(v, str) or v.startswith("?") or not _TERM_RE.fullmatch(v)
++           for v in bindings.values()):
++        raise ValueError("substitution must map variables to constant symbols")
++    if rule.head.substitute(bindings) != step.atom:
++        raise ValueError("conclusion does not follow from the stated substitution")
++    for template, parent in zip(rule.body, step.parents):
++        if template.substitute(bindings) != previous[parent].atom:
++            raise ValueError("stated premise does not match the rule")
++
++
++def verify_proof(program: LogicProgram, proof: ProofCertificate,
++                 max_steps: int = 100000) -> VerificationReport:
++    """Replay a proof against THIS program; its own claimed assumptions are not trusted."""
++    checked = 0
++    try:
++        if proof.program_hash != program.fingerprint:
++            raise ValueError("knowledge-base revision mismatch")
++        if not proof.query.ground:
++            raise ValueError("query must be ground")
++        if not 0 < len(proof.steps) <= max_steps:
++            raise ValueError("empty or oversized certificate")
++        if type(proof.root) is not int or not 0 <= proof.root < len(proof.steps):
++            raise ValueError("bad root index")
++        rules = {r.name: r for r in program.rules}
++        previous: list[ProofStep] = []
++        for step in proof.steps:
++            _check_proof_step(program, rules, step, previous)
++            previous.append(step)
++            checked += 1
++        if proof.steps[proof.root].atom != proof.query:
++            raise ValueError("root proves a different query")
++        return VerificationReport(True, "accepted", checked)
++    except (ValueError, TypeError, KeyError, AttributeError) as exc:
++        return VerificationReport(False, str(exc), checked)
++
++
++@dataclass(frozen=True)
++class LogicLimits:
++    max_facts: int = 20000
++    max_rounds: int = 200
++    max_join_attempts: int = 1000000
++    max_frontier: int = 20000
++
++    def __post_init__(self) -> None:
++        if any(type(v) is not int or v < 1 for v in asdict(self).values()):
++            raise ValueError("logic limits must be positive integers")
++
++
++@dataclass(frozen=True)
++class SaturationReport:
++    complete: bool
++    reason: str
++    fact_count: int
++    rounds: int
++    join_attempts: int
++
++
++class DatalogEngine:
++    """Semi-naive finite signed-Horn evaluation with checked provenance.
++
++    Completeness is claimed only after a fixpoint. Budget exits retain sound
++    evidence but MUST NOT be interpreted as evidence of non-entailment.
++    Strongly negated predicates are separate relations: contradictions do not
++    trigger explosion. No functions, negation-as-failure, arithmetic or equality.
++    """
++
++    def __init__(self, program: LogicProgram, limits: LogicLimits | None = None) -> None:
++        self.program = program
++        self.limits = limits or LogicLimits()
++        self._rules = {r.name: r for r in program.rules}
++        self._steps: list[ProofStep] = []
++        self._known: dict[Atom, int] = {}
++        self._index: dict[tuple[str, int, bool], list[Atom]] = defaultdict(list)
++        self.join_attempts = 0
++        self.rounds = 0
++        self.complete = False
++        self.stop_reason = "not_started"
++        for fact in program.facts:
++            self._insert(ProofStep(fact))
++        for rule in program.rules:
++            if not rule.body:
++                self.apply(ProofStep(rule.head, rule.name))
++
++    @property
++    def facts(self) -> frozenset[Atom]:
++        return frozenset(self._known)
++
++    def _insert(self, step: ProofStep) -> bool:
++        if step.atom in self._known:
++            return False
++        if len(self._known) >= self.limits.max_facts:
++            raise LogicLimitError("max_facts")
++        self._known[step.atom] = len(self._steps)
++        self._steps.append(step)
++        self._index[step.atom.key].append(step.atom)
++        self.complete = False
++        return True
++
++    def apply(self, step: ProofStep) -> bool:
++        """Accept only an actual licensed inference. Never execute code in model text."""
++        _check_proof_step(self.program, self._rules, step, self._steps)
++        return self._insert(step)
++
++    def _match_rule(self, rule: HornRule, anchor: int | None = None,
++                    delta_index: Mapping[tuple[str, int, bool], Sequence[Atom]] | None = None):
++        if not rule.body:
++            return
++        # Bind using smaller relations first; parent order stays the rule's order.
++        def relation(i: int) -> Sequence[Atom]:
++            source = delta_index if i == anchor else self._index
++            return source.get(rule.body[i].key, ()) if source is not None else ()
++        order = sorted(range(len(rule.body)), key=lambda i: (len(relation(i)), i))
++        parents = [-1] * len(rule.body)
++
++        def visit(depth: int, env: dict[str, str]):
++            if depth == len(order):
++                yield ProofStep(rule.head.substitute(env), rule.name, tuple(parents), tuple(sorted(env.items())))
++                return
++            slot = order[depth]
++            template = rule.body[slot]
++            for fact in relation(slot):
++                if self.join_attempts >= self.limits.max_join_attempts:
++                    raise LogicLimitError("max_join_attempts")
++                self.join_attempts += 1
++                local = dict(env)
++                good = True
++                for t, value in zip(template.terms, fact.terms):
++                    if t.startswith("?"):
++                        if t in local and local[t] != value:
++                            good = False
++                            break
++                        local[t] = value
++                    elif t != value:
++                        good = False
++                        break
++                if good:
++                    parents[slot] = self._known[fact]
++                    yield from visit(depth + 1, local)
++        yield from visit(0, {})
++
++    def _frontier(self, delta: set[Atom] | None = None) -> list[ProofStep]:
++        delta_index: dict[tuple[str, int, bool], list[Atom]] = defaultdict(list)
++        if delta is not None:
++            for atom in sorted(delta):
++                delta_index[atom.key].append(atom)
++        candidates: dict[tuple[Any, ...], ProofStep] = {}
++        for rule in self.program.rules:
++            anchors = range(len(rule.body)) if delta is not None else (None,)
++            for anchor in anchors:
++                if anchor is not None and not delta_index.get(rule.body[anchor].key):
++                    continue
++                for step in self._match_rule(rule, anchor, delta_index):
++                    if step.atom in self._known:
++                        continue
++                    key = (str(step.atom), step.rule, step.parents, step.bindings)
++                    if key not in candidates:
++                        if len(candidates) >= self.limits.max_frontier:
++                            raise LogicLimitError("max_frontier")
++                        candidates[key] = step
++        return [candidates[k] for k in sorted(candidates)]
++
++    def frontier(self) -> list[ProofStep]:
++        """Complete applicable frontier, or explicit budget error; never silently top-k prune."""
++        return self._frontier()
++
++    def saturate(self) -> SaturationReport:
++        delta = set(self._known)
++        self.complete = False
++        self.stop_reason = "max_rounds"
++        try:
++            for _ in range(self.limits.max_rounds):
++                self.rounds += 1
++                candidates = self._frontier(delta)
++                next_delta: set[Atom] = set()
++                for step in candidates:
++                    if self.apply(step):
++                        next_delta.add(step.atom)
++                if not next_delta:
++                    self.complete = True
++                    self.stop_reason = "fixpoint"
++                    break
++                delta = next_delta
++        except LogicLimitError as exc:
++            self.stop_reason = str(exc)
++        return SaturationReport(self.complete, self.stop_reason, len(self._known),
++                                self.rounds, self.join_attempts)
++
++    def query(self, atom: Atom | str) -> dict[str, Any]:
++        atom = parse_atom(atom) if isinstance(atom, str) else atom
++        if not atom.ground:
++            raise ValueError("queries must be ground")
++        pos, neg = atom in self._known, atom.opposite() in self._known
++        status = "both" if pos and neg else "entailed" if pos else "refuted" if neg else "unknown"
++        return {"query": str(atom), "evidence_status": status,
++                "positive_evidence": pos, "negative_evidence": neg,
++                "complete": self.complete, "stop_reason": self.stop_reason}
++
++    def certificate(self, query: Atom | str) -> ProofCertificate:
++        query = parse_atom(query) if isinstance(query, str) else query
++        if query not in self._known:
++            raise ValueError("no established proof for this query")
++        root = self._known[query]
++        needed: set[int] = set()
++        todo = [root]
++        while todo:
++            idx = todo.pop()
++            if idx not in needed:
++                needed.add(idx)
++                todo.extend(self._steps[idx].parents)
++        ids = sorted(needed)  # Earlier parents ensure a topological order.
++        remap = {old: new for new, old in enumerate(ids)}
++        steps = tuple(ProofStep(self._steps[i].atom, self._steps[i].rule,
++                                tuple(remap[p] for p in self._steps[i].parents),
++                                self._steps[i].bindings) for i in ids)
++        cert = ProofCertificate(self.program.fingerprint, query, steps, remap[root])
++        check = verify_proof(self.program, cert)
++        if not check.valid:
++            raise RuntimeError(f"internal certificate error: {check.reason}")
++        return cert
++
++    def proof_text(self, query: Atom | str) -> str:
++        proof = self.certificate(query)
++        lines = []
++        for i, step in enumerate(proof.steps):
++            why = "input assumption" if step.rule is None else f"{step.rule} from {list(step.parents)}"
++            lines.append(f"{i}: {step.atom}   [{why}]")
++        return "\n".join(lines)
++
++
++# -----------------------------------------------------------------------------
++# Boolean knowledge compilation and exact differentiable semantic loss
++# -----------------------------------------------------------------------------
++
++
++def _normalize_cnf(clauses: Iterable[Iterable[int]]) -> tuple[tuple[int, ...], ...]:
++    out: set[tuple[int, ...]] = set()
++    for clause in clauses:
++        lits = set(clause)
++        if not lits:
++            return ((),)
++        if any(-lit in lits for lit in lits):
++            continue
++        out.add(tuple(sorted(lits, key=lambda v: (abs(v), v))))
++    return tuple(sorted(out, key=lambda c: (len(c), c)))
++
++
++def _softplus_scalar(x: float) -> float:
++    return max(x, 0.0) + math.log1p(math.exp(-abs(x)))
++
++
++def _logaddexp_scalar(a: float, b: float) -> float:
++    if a == NEG_INF:
++        return b
++    if b == NEG_INF:
++        return a
++    hi, lo = max(a, b), min(a, b)
++    return hi + math.log1p(math.exp(lo - hi))
++
++
++@dataclass(frozen=True)
++class SemanticLossResult:
++    loss: float
++    log_probability: float
++    probability: float
++    gradient_logits: tuple[float, ...]
++    conditional_marginals: tuple[float, ...]
++
++
++class BooleanTheory:
++    """Named Boolean variables and CNF (1-based signed integer literals).
++
++    This is classical Boolean constraint semantics, NOT Datalog least-model
++    semantics. Signed Datalog atoms become distinct Boolean variables. Logical
++    consistency between p and ~p is added only when explicitly requested.
++    """
++
++    def __init__(self, names: Sequence[str], clauses: Iterable[Iterable[int]]) -> None:
++        self.names = tuple(names)
++        if len(set(self.names)) != len(self.names) or any(not isinstance(s, str) or not s for s in self.names):
++            raise ValueError("Boolean variable names must be unique nonempty strings")
++        raw = tuple(tuple(c) for c in clauses)
++        for clause in raw:
++            if any(type(lit) is not int or lit == 0 or abs(lit) > len(self.names) for lit in clause):
++                raise ValueError("CNF literals must be nonzero integer indices within names")
++        self.clauses = _normalize_cnf(raw)
++
++    def compile(self, max_nodes: int = 50000, max_states: int = 100000) -> "CompiledBooleanTheory":
++        return CompiledBooleanTheory(self, max_nodes=max_nodes, max_states=max_states)
++
++    def satisfies(self, assignment: Sequence[bool]) -> bool:
++        if len(assignment) != len(self.names) or any(type(v) is not bool for v in assignment):
++            raise ValueError("one Boolean value per named variable is required")
++        return all(any(assignment[abs(lit) - 1] == (lit > 0) for lit in clause) for clause in self.clauses)
++
++    @classmethod
++    def from_program(cls, program: LogicProgram, *, assert_facts: bool = True,
++                     require_consistency: bool = False, max_groundings: int = 10000,
++                     max_atoms: int = 128) -> "BooleanTheory":
++        """Explicit active-domain grounding; refuses excessive expansions.
++
++        Horn clauses do not encode least-model minimality. Never use their
++        marginals as probability of a Datalog proof. No closed-world negatives.
++        """
++        if max_groundings < 1 or max_atoms < 1:
++            raise ValueError("grounding budgets must be positive")
++        constants = sorted({t for a in itertools.chain(program.facts,
++                           *(r.body + (r.head,) for r in program.rules))
++                           for t in a.terms if not t.startswith("?")})
++        atoms = set(program.facts)
++        ground_rules: list[tuple[Atom, tuple[Atom, ...]]] = []
++        count = 0
++        for rule in program.rules:
++            vars_ = rule.variables
++            for values in itertools.product(constants, repeat=len(vars_)):
++                count += 1
++                if count > max_groundings:
++                    raise LogicLimitError("max_groundings")
++                env = dict(zip(vars_, values))
++                head = rule.head.substitute(env)
++                body = tuple(a.substitute(env) for a in rule.body)
++                atoms.update((head,) + body)
++                if len(atoms) > max_atoms:
++                    raise LogicLimitError("max_atoms")
++                ground_rules.append((head, body))
++        if len(atoms) > max_atoms:
++            raise LogicLimitError("max_atoms")
++        ordered = sorted(atoms, key=str)
++        index = {a: i + 1 for i, a in enumerate(ordered)}
++        clauses: list[tuple[int, ...]] = []
++        if assert_facts:
++            clauses.extend((index[a],) for a in program.facts)
++        for head, body in ground_rules:
++            clauses.append(tuple(-index[a] for a in body) + (index[head],))
++        if require_consistency:
++            for atom in ordered:
++                if not atom.negative and atom.opposite() in index:
++                    clauses.append((-index[atom], -index[atom.opposite()]))
++        return cls([str(a) for a in ordered], clauses)
++
++
++class CompiledBooleanTheory:
++    """Reduced ordered BDD + log-domain WMC + reverse-mode exact derivatives.
++
++    Exact means the finite Boolean semantics, up to floating-point arithmetic;
++    compilation can be exponential. Resource exhaustion raises, never fabricates
++    UNSAT. The Bernoulli prior is explicitly factorized across named atoms.
++    """
++
++    def __init__(self, theory: BooleanTheory, max_nodes: int = 50000,
++                 max_states: int = 100000) -> None:
++        if max_nodes < 2 or max_states < 1:
++            raise ValueError("invalid BDD budget")
++        if len(theory.names) > 128:
++            raise LogicLimitError("reference BDD supports at most 128 named variables")
++        self.theory = theory
++        self.nvars = len(theory.names)
++        self.nodes: list[tuple[int, int, int] | None] = [None, None]  # false, true
++        unique: dict[tuple[int, int, int], int] = {}
++        memo: dict[tuple[tuple[int, ...], ...], int] = {}
++        states = 0
++
++        def build(cnf: tuple[tuple[int, ...], ...]) -> int:
++            nonlocal states
++            if not cnf:
++                return 1
++            if cnf == ((),):
++                return 0
++            if cnf in memo:
++                return memo[cnf]
++            states += 1
++            if states > max_states:
++                raise LogicLimitError("BDD max_states")
++            variable = min(abs(lit) for clause in cnf for lit in clause)
++
++            def restrict(value: bool) -> tuple[tuple[int, ...], ...]:
++                chosen = variable if value else -variable
++                return _normalize_cnf(tuple(lit for lit in clause if lit != -chosen)
++                                      for clause in cnf if chosen not in clause)
++            low, high = build(restrict(False)), build(restrict(True))
++            if low == high:
++                result = low
++            else:
++                key = (variable - 1, low, high)
++                if key not in unique:
++                    if len(self.nodes) >= max_nodes:
++                        raise LogicLimitError("BDD max_nodes")
++                    unique[key] = len(self.nodes)
++                    self.nodes.append(key)
++                result = unique[key]
++            memo[cnf] = result
++            return result
++
++        self.root = build(theory.clauses)
++        self.compile_states = states
++
++    @property
++    def satisfiable(self) -> bool:
++        return self.root != 0
++
++    def weighted_model_count(self, probabilities: Sequence[float]) -> float:
++        if len(probabilities) != self.nvars or any(not math.isfinite(p) or not 0 <= p <= 1 for p in probabilities):
++            raise ValueError("one probability in [0,1] per atom is required")
++        values = [0.0, 1.0]
++        for node in self.nodes[2:]:
++            assert node is not None
++            v, low, high = node
++            p = probabilities[v]
++            values.append((1 - p) * values[low] + p * values[high])
++        return values[self.root]
++
++    def semantic_loss(self, logits: Sequence[float]) -> SemanticLossResult:
++        if len(logits) != self.nvars or any(not math.isfinite(z) for z in logits):
++            raise ValueError("one finite logit per atom is required")
++        if self.root == 0:
++            raise UnsatisfiableConstraints("constraints are UNSAT; correct the theory, not the weights")
++        logp = [-_softplus_scalar(-z) for z in logits]
++        logq = [-_softplus_scalar(z) for z in logits]
++        probabilities = [_sigmoid(z) for z in logits]
++        values = [NEG_INF, 0.0]
++        for node in self.nodes[2:]:
++            assert node is not None
++            v, low, high = node
++            values.append(_logaddexp_scalar(logq[v] + values[low], logp[v] + values[high]))
++        logz = values[self.root]
++        # Reverse derivatives of log Z. BDD IDs are child-before-parent.
++        adjoint = [0.0] * len(self.nodes)
++        adjoint[self.root] = 1.0
++        grad = [0.0] * self.nvars
++        for idx in range(len(self.nodes) - 1, 1, -1):
++            if adjoint[idx] == 0.0 or values[idx] == NEG_INF:
++                continue
++            node = self.nodes[idx]
++            assert node is not None
++            v, low, high = node
++            w_low = math.exp(logq[v] + values[low] - values[idx]) if values[low] != NEG_INF else 0.0
++            w_high = math.exp(logp[v] + values[high] - values[idx]) if values[high] != NEG_INF else 0.0
++            a = adjoint[idx]
++            grad[v] += a * (probabilities[v] - w_high)
++            adjoint[low] += a * w_low
++            adjoint[high] += a * w_high
++        posterior = tuple(min(1.0, max(0.0, p - g)) for p, g in zip(probabilities, grad))
++        return SemanticLossResult(-logz, logz, math.exp(logz), tuple(grad), posterior)
++
++    def map_assignment(self, logits: Sequence[float]) -> tuple[tuple[bool, ...], float]:
++        """Most likely complete satisfying assignment, NOT an entailed statement."""
++        if len(logits) != self.nvars or any(not math.isfinite(z) for z in logits):
++            raise ValueError("one finite logit per atom is required")
++        if self.root == 0:
++            raise UnsatisfiableConstraints("no satisfying assignment")
++        logp = [-_softplus_scalar(-z) for z in logits]
++        logq = [-_softplus_scalar(z) for z in logits]
++        free = [max(p, q) for p, q in zip(logp, logq)]
++        prefix = [0.0]
++        for val in free:
++            prefix.append(prefix[-1] + val)
++
++        def nextvar(idx: int) -> int:
++            if idx < 2:
++                return self.nvars
++            node = self.nodes[idx]
++            assert node is not None
++            return node[0]
++
++        best = [NEG_INF, 0.0]
++        choices = [False, False]
++        for node in self.nodes[2:]:
++            assert node is not None
++            v, low, high = node
++            a = logq[v] + prefix[nextvar(low)] - prefix[v + 1] + best[low]
++            b = logp[v] + prefix[nextvar(high)] - prefix[v + 1] + best[high]
++            choose = b > a
++            best.append(b if choose else a)
++            choices.append(choose)
++        values = [z > 0 for z in logits]
++        idx = self.root
++        while idx >= 2:
++            node = self.nodes[idx]
++            assert node is not None
++            v, low, high = node
++            values[v] = choices[idx]
++            idx = high if choices[idx] else low
++        result = tuple(values)
++        if not self.theory.satisfies(result):
++            raise RuntimeError("internal MAP assignment failed exact recheck")
++        return result, prefix[nextvar(self.root)] + best[self.root]
++
++    def counterexample(self, name: str, claimed_value: bool = True) -> dict[str, bool] | None:
++        """A model refuting a claim, or None if no countermodel exists.
++
++        UNSAT premises raise instead of reporting vacuous entailment.
++        """
++        if not self.satisfiable:
++            raise UnsatisfiableConstraints("inconsistent premises; entailment is not reported")
++        if type(claimed_value) is not bool:
++            raise ValueError("claim value must be Boolean")
++        index = self.theory.names.index(name) + 1
++        opposite = -index if claimed_value else index
++        candidate = BooleanTheory(self.theory.names, self.theory.clauses + ((opposite,),)).compile()
++        if not candidate.satisfiable:
++            return None
++        values, _ = candidate.map_assignment([0.0] * self.nvars)
++        return dict(zip(self.theory.names, values))
++
++
++# -----------------------------------------------------------------------------
++# Neural/logic fusion: semantic gradients really enter the supplied Transformer.
++# -----------------------------------------------------------------------------
++
++
++class NeuroSymbolicModel:
++    """A named predicate bottleneck on the final input token's hidden state.
++
++    The head is trainable and the semantic-loss gradient reaches the original
++    token embeddings/attention/FFN through ModernTransformer.backward(g_hidden=).
++    Predicted probabilities are proposals, not asserted facts. This wrapper does
++    not pretend that arbitrary natural language has been correctly formalized.
++    """
++
++    def __init__(self, model: ModernTransformer, atom_names: Sequence[str], seed: int = 0) -> None:
++        names = tuple(atom_names)
++        if not names or len(set(names)) != len(names) or any(not isinstance(n, str) or not n for n in names):
++            raise ValueError("provide unique, nonempty predicate names")
++        self.model = model
++        self.atom_names = names
++        self.logic_head = Linear(model.config.d_model, len(names), random.Random(seed),
++                                 model.config.init_std, "symbolic.predicate_head")
++        self._logits: list[list[float]] | None = None
++        self._atom_logits: list[float] | None = None
++        self._forward_ctx: dict[str, Any] | None = None
++        self._used_backward = False
++
++    def parameters(self) -> list[Parameter]:
++        return self.model.parameters() + self.logic_head.parameters()
++
++    def zero_grad(self) -> None:
++        for param in self.parameters():
++            param.zero_grad()
++
++    def forward(self, tokens: Sequence[int]) -> dict[str, Any]:
++        self._logits = self.model.forward(tokens)
++        ctx = self.model._ctx
++        assert ctx is not None
++        self._atom_logits = self.logic_head.forward([ctx["hidden_states"][-1]])[0]
++        self._forward_ctx = ctx
++        self._used_backward = False
++        return {"lm_logits": self._logits, "atom_logits": list(self._atom_logits),
++                "atom_probabilities": dict(zip(self.atom_names, map(_sigmoid, self._atom_logits)))}
++
++    def loss_backward(self, *, targets: Sequence[int] | None = None,
++                      atom_labels: Mapping[str, bool] | None = None,
++                      constraints: CompiledBooleanTheory | None = None,
++                      lm_weight: float = 1.0, label_weight: float = 1.0,
++                      semantic_weight: float = 1.0) -> dict[str, float]:
++        if self._logits is None or self._atom_logits is None or self._forward_ctx is None:
++            raise RuntimeError("call forward before loss_backward")
++        if self.model._ctx is not self._forward_ctx:
++            raise RuntimeError("another model.forward overwrote the manual-backprop cache")
++        if self._used_backward:
++            raise RuntimeError("call forward again before a second backward")
++        weights = (lm_weight, label_weight, semantic_weight)
++        if any(not math.isfinite(w) or w < 0 for w in weights):
++            raise ValueError("loss weights must be finite and nonnegative")
++        if targets is None and not atom_labels and constraints is None:
++            raise ValueError("at least one training objective is required")
++        logits, z = self._logits, self._atom_logits
++        lm_loss = 0.0
++        g_logits = [[0.0] * len(row) for row in logits]
++        if targets is not None:
++            if len(targets) != len(logits):
++                raise ValueError("one LM target per input token is required")
++            lm_loss, g_logits = cross_entropy_loss(logits, targets)
++            for row in g_logits:
++                for j in range(len(row)):
++                    row[j] *= lm_weight
++        atom_grad = [0.0] * len(z)
++        label_loss = 0.0
++        if atom_labels:
++            if not set(atom_labels) <= set(self.atom_names):
++                raise ValueError("unknown atom in labels")
++            if any(type(v) is not bool for v in atom_labels.values()):
++                raise ValueError("atom labels must be Boolean, not confidence values")
++            inv = 1.0 / len(atom_labels)
++            for name, label in atom_labels.items():
++                j = self.atom_names.index(name)
++                label_loss += (_softplus_scalar(-z[j]) if label else _softplus_scalar(z[j])) * inv
++                atom_grad[j] += label_weight * (_sigmoid(z[j]) - int(label)) * inv
++        semantic_loss = 0.0
++        log_probability = 0.0
++        if constraints is not None:
++            if constraints.theory.names != self.atom_names:
++                raise ValueError("constraint names/order must exactly match the predicate head")
++            result = constraints.semantic_loss(z)
++            semantic_loss, log_probability = result.loss, result.log_probability
++            for j, g in enumerate(result.gradient_logits):
++                atom_grad[j] += semantic_weight * g
++        # Validate all objectives before modifying gradients.
++        g_last = self.logic_head.backward([atom_grad])[0]
++        g_hidden = [[0.0] * self.model.config.d_model for _ in logits]
++        g_hidden[-1] = g_last
++        self.model.backward(g_logits, g_hidden=g_hidden)
++        self._used_backward = True
++        aux = self.model.last_aux_loss + self.model.last_indexer_loss
++        return {"loss": lm_weight * lm_loss + label_weight * label_loss + semantic_weight * semantic_loss + aux,
++                "lm_loss": lm_loss, "label_loss": label_loss, "semantic_loss": semantic_loss,
++                "constraint_log_probability": log_probability, "auxiliary_loss": aux}
++
++    def save(self, path: str | Path) -> None:
++        """Safe JSON WEIGHTS snapshot. Does not claim optimizer/resume state."""
++        payload = {"format": "neurosymbolic-weights-v1", "config": self.model.config.to_dict(),
++                   "atom_names": list(self.atom_names),
++                   "parameters": {p.name: p.data for p in self.parameters()}}
++        target = Path(path)
++        target.parent.mkdir(parents=True, exist_ok=True)
++        target.write_text(json.dumps(payload, allow_nan=False), encoding="utf-8")
++
++    @classmethod
++    def load(cls, path: str | Path) -> "NeuroSymbolicModel":
++        payload = json.loads(Path(path).read_text(encoding="utf-8"))
++        if payload.get("format") != "neurosymbolic-weights-v1":
++            raise ValueError("unsupported neuro-symbolic checkpoint")
++        model = cls(ModernTransformer(TransformerConfig.from_dict(payload["config"]), seed=0),
++                    payload["atom_names"])
++        saved = payload["parameters"]
++        if set(saved) != {p.name for p in model.parameters()}:
++            raise ValueError("checkpoint parameter names do not match")
++
++        def validate_shape(actual: Any, template: Any) -> None:
++            if isinstance(template, list):
++                if not isinstance(actual, list) or len(actual) != len(template):
++                    raise ValueError("checkpoint tensor shape mismatch")
++                for a, b in zip(actual, template):
++                    validate_shape(a, b)
++            elif type(actual) not in (int, float) or not math.isfinite(actual):
++                raise ValueError("checkpoint tensors must contain finite numbers")
++        for p in model.parameters():
++            validate_shape(saved[p.name], p.data)
++            p.data = saved[p.name]
++            p.zero_grad()
++        return model
++
++
++# -----------------------------------------------------------------------------
++# Constrained inference actions: neural choice, symbolic acceptance.
++# -----------------------------------------------------------------------------
++
++
++class ByteTokenizer:
++    """Deterministic UTF-8 bytes, no pretrained tokenizer and no unknown-token fallback."""
++    vocab_size = 256
++
++    @staticmethod
++    def encode(text: str) -> list[int]:
++        return list(text.encode("utf-8"))
++
++    @staticmethod
++    def decode(tokens: Iterable[int]) -> str:
++        return bytes(tokens).decode("utf-8", errors="strict")
++
++
++class TokenTrie:
++    """Finite, prefix-free language of permitted token sequences."""
++    def __init__(self, sequences: Sequence[Sequence[int]]) -> None:
++        self.children: dict[int, TokenTrie] = {}
++        self.terminal = False
++        if not sequences:
++            raise ValueError("no allowed continuations")
++        for sequence in sequences:
++            if not sequence:
++                raise ValueError("empty continuation is unsupported")
++            node = self
++            for token in sequence:
++                if type(token) is not int or token < 0:
++                    raise ValueError("token IDs must be nonnegative integers")
++                if node.terminal:
++                    raise ValueError("continuations must be prefix-free; include a terminator")
++                if token not in node.children:
++                    child = object.__new__(TokenTrie)
++                    child.children, child.terminal = {}, False
++                    node.children[token] = child
++                node = node.children[token]
++            if node.children or node.terminal:
++                raise ValueError("duplicate or non-prefix-free continuation")
++            node.terminal = True
++
++
++def constrained_generate(model: ModernTransformer, prompt: Sequence[int],
++                         allowed: Sequence[Sequence[int]], *, max_new_tokens: int = 128,
++                         temperature: float = 0.0, seed: int = 0) -> list[int]:
++    """Decode exactly one whitelisted continuation. Budget failure never accepts a prefix."""
++    if not prompt:
++        raise ValueError("prompt must not be empty")
++    if max_new_tokens < 1 or not math.isfinite(temperature) or temperature < 0:
++        raise ValueError("invalid decoding budget or temperature")
++    if any(t >= model.config.vocab_size for seq in allowed for t in seq):
++        raise ValueError("allowed token outside model vocabulary")
++    longest = max((len(seq) for seq in allowed), default=0)
++    if longest > max_new_tokens:
++        raise LogicLimitError("continuation exceeds max_new_tokens")
++    if len(prompt) + longest > model.config.max_seq_len:
++        raise LogicLimitError("prompt plus action exceeds configured context; no silent truncation")
++    node = TokenTrie(allowed)
++    cache = KVCache(model.config.n_layers)
++    logits = model.forward(prompt, cache=cache)[-1]
++    rng = random.Random(seed)
++    generated: list[int] = []
++    while not node.terminal:
++        choices = sorted(node.children)
++        scores = [logits[i] for i in choices]
++        if any(not math.isfinite(z) for z in scores):
++            raise ValueError("nonfinite allowed-token logits")
++        chosen = choices[sample_next_token(scores, rng, temperature=temperature)]
++        generated.append(chosen)
++        node = node.children[chosen]
++        if not node.terminal:
++            logits = model.forward([chosen], cache=cache)[-1]
++    return generated
++
++
++class TransformerProofPolicy:
++    """Select a legal inference by finite-language decoding through the uploaded model.
++
++    The input includes the full current state and candidate list. Oversized
++    contexts are rejected rather than dropping premises. An untrained model is
++    still an untrained policy; legal decoding alone is not learned reasoning.
++    """
++
++    def __init__(self, model: ModernTransformer, tokenizer: Any | None = None,
++                 max_candidates: int = 128) -> None:
++        self.model = model
++        self.tokenizer = tokenizer or ByteTokenizer()
++        self.max_candidates = max_candidates
++
++    def __call__(self, engine: DatalogEngine, goal: Atom, choices: Sequence[ProofStep]) -> int:
++        if not choices or len(choices) > self.max_candidates:
++            raise LogicLimitError("empty or oversized neural action frontier")
++        rows = [f"GOAL {goal}", "FACTS " + " ".join(map(str, sorted(engine.facts))),
++                "RULES " + " ".join(map(str, engine.program.rules))]
++        for i, step in enumerate(choices):
++            rows.append(f"{i}: {step.atom} BY {step.rule} {dict(step.bindings)}")
++        prompt = "\n".join(rows) + "\nCHOOSE "
++        options = [f"{i}\n" for i in range(len(choices))]
++
++        def encode_exact(text: str) -> list[int]:
++            tokens = self.tokenizer.encode(text)
++            if self.tokenizer.decode(tokens) != text:
++                raise ValueError("tokenizer would silently lose symbolic information")
++            return tokens
++        encoded = [encode_exact(s) for s in options]
++        result = constrained_generate(self.model, encode_exact(prompt), encoded,
++                                      max_new_tokens=max(map(len, encoded)))
++        return encoded.index(result)
++
++
++@dataclass(frozen=True)
++class GuidedProofResult:
++    status: str
++    steps_taken: int
++    certificate: ProofCertificate | None
++    reason: str
++
++
++def guided_prove(engine: DatalogEngine, query: Atom | str,
++                 policy: Callable[[DatalogEngine, Atom, Sequence[ProofStep]], int],
++                 max_steps: int = 100) -> GuidedProofResult:
++    """Neural/rule-policy scheduled proof construction. No hidden oracle fallback."""
++    goal = parse_atom(query) if isinstance(query, str) else query
++    if not goal.ground or max_steps < 0:
++        raise ValueError("ground query and nonnegative max_steps are required")
++    count = 0
++    try:
++        while count < max_steps:
++            if goal in engine.facts:
++                return GuidedProofResult("proved", count, engine.certificate(goal), "checked_certificate")
++            choices = engine.frontier()
++            if not choices:
++                engine.complete, engine.stop_reason = True, "fixpoint"
++                return GuidedProofResult("not_derived", count, None, "complete_fixpoint_not_false")
++            selected = policy(engine, goal, choices)
++            if type(selected) is not int or not 0 <= selected < len(choices):
++                return GuidedProofResult("rejected", count, None, "policy returned an invalid action index")
++            engine.apply(choices[selected])
++            count += 1
++        if goal in engine.facts:
++            return GuidedProofResult("proved", count, engine.certificate(goal), "checked_certificate")
++        return GuidedProofResult("incomplete", count, None, "max_steps")
++    except LogicLimitError as exc:
++        return GuidedProofResult("incomplete", count, None, str(exc))
++
++
++# -----------------------------------------------------------------------------
++# Runnable demos and CLI integration
++# -----------------------------------------------------------------------------
++
++
++LOGIC_DEMO_PROGRAM = """\
++member(unit7).
++blocked(unit9).
++r1: registered(?x) :- member(?x).
++r2: recorded(?x) :- registered(?x).
++r3: ~eligible(?x) :- blocked(?x).
++"""
++
++
++def cmd_logic_demo(args: argparse.Namespace) -> int:
++    program = LogicProgram.parse(LOGIC_DEMO_PROGRAM)
++    engine = DatalogEngine(program)
++    print(json.dumps(asdict(engine.saturate()), indent=2))
++    print(json.dumps(engine.query("recorded(unit7)"), indent=2))
++    proof = engine.certificate("recorded(unit7)")
++    print(engine.proof_text("recorded(unit7)"))
++    print("Independent proof replay:", verify_proof(program, proof))
++    print("Open-world missing evidence:", engine.query("eligible(unit8)"))
++    print("Explicit negative evidence:", engine.query("eligible(unit9)"))
++    revised = program.without_fact("member(unit7)")
++    other = DatalogEngine(revised)
++    other.saturate()
++    print("After withdrawing member(unit7):", other.query("recorded(unit7)"))
++    print("Old proof under new assumptions:", verify_proof(revised, proof))
++    theory = BooleanTheory(("member", "registered", "recorded"), ((-1, 2), (-2, 3)))
++    compiled = theory.compile()
++    result = compiled.semantic_loss([2.0, -2.0, -2.0])
++    print("Semantic loss (factorized prior, not proof confidence):", asdict(result))
++    print("Constraint-satisfying MAP assignment:", compiled.map_assignment([2.0, -2.0, -2.0]))
++    if args.json_out:
++        Path(args.json_out).write_text(json.dumps(proof.to_dict(), indent=2), encoding="utf-8")
++    return 0
++
++
++def cmd_logic_solve(args: argparse.Namespace) -> int:
++    program = LogicProgram.parse(Path(args.program).read_text(encoding="utf-8"))
++    engine = DatalogEngine(program, LogicLimits(max_facts=args.max_facts,
++                                               max_rounds=args.max_rounds,
++                                               max_join_attempts=args.max_joins))
++    report = engine.saturate()
++    answer = engine.query(args.query)
++    payload: dict[str, Any] = {"answer": answer, "execution": asdict(report),
++                               "program_hash": program.fingerprint}
++    for key, query in (("positive_proof", parse_atom(args.query)),
++                       ("negative_proof", parse_atom(args.query).opposite())):
++        if query in engine.facts:
++            payload[key] = engine.certificate(query).to_dict()
++    print(json.dumps(payload, indent=2))
++    if args.json_out:
++        Path(args.json_out).write_text(json.dumps(payload, indent=2), encoding="utf-8")
++    return 0 if report.complete else 2
++
++
++def cmd_logic_verify(args: argparse.Namespace) -> int:
++    program = LogicProgram.parse(Path(args.program).read_text(encoding="utf-8"))
++    data = json.loads(Path(args.certificate).read_text(encoding="utf-8"))
++    proof = ProofCertificate.from_dict(data)
++    result = verify_proof(program, proof)
++    print(json.dumps(asdict(result), indent=2))
++    return 0 if result.valid else 1
++
++
++def cmd_logic_train_demo(args: argparse.Namespace) -> int:
++    if args.steps < 1:
++        raise ValueError("steps must be positive")
++    theory = BooleanTheory(("member", "registered", "recorded"), ((-1, 2), (-2, 3))).compile()
++    cfg = TransformerConfig(vocab_size=8, d_model=12, n_layers=1, n_heads=2,
++                            n_kv_heads=1, head_dim=6, d_ff=24, max_seq_len=16,
++                            attention_type="gqa", qk_norm=False, attention_sink=False,
++                            attn_output_gate=False)
++    hybrid = NeuroSymbolicModel(ModernTransformer(cfg, seed=args.seed), theory.theory.names, seed=args.seed + 1)
++    opt = AdamW(hybrid.parameters(), lr=0.02, weight_decay=0.0)
++    history: list[dict[str, float]] = []
++    print("Toy optimization check only: two examples, no held-out/generalization claim.")
++    for step in range(args.steps):
++        total = 0.0
++        hybrid.zero_grad()
++        for token, truth in ((0, True), (1, False)):
++            hybrid.forward([token])
++            metrics = hybrid.loss_backward(atom_labels={name: truth for name in hybrid.atom_names},
++                                            constraints=theory, semantic_weight=0.3)
++            total += metrics["loss"]
++        for p in hybrid.parameters():
++            _scale_grads(p.grad, 0.5)
++        clip_grad_norm(hybrid.parameters(), 1.0)
++        opt.step()
++        hybrid.model.update_router_biases()
++        if hybrid.model.config.qk_clip_tau > 0:
++            hybrid.model.apply_qk_clip(hybrid.model.config.qk_clip_tau)
++        history.append({"step": step + 1, "mean_loss": total / 2})
++        if step == 0 or step + 1 == args.steps or (step + 1) % max(1, args.steps // 5) == 0:
++            print(f"step={step + 1} loss={total / 2:.6f}")
++    for token in (0, 1):
++        out = hybrid.forward([token])
++        result = theory.semantic_loss(out["atom_logits"])
++        print(json.dumps({"input_token": token, "proposed_probabilities": out["atom_probabilities"],
++                          "constraint_probability": result.probability}, indent=2))
++    if args.save:
++        hybrid.save(args.save)
++        print(f"Saved inference weights (not optimizer resume state): {args.save}")
++    if args.json_out:
++        Path(args.json_out).write_text(json.dumps(history, indent=2), encoding="utf-8")
++    return 0
++
++
++def add_logic_commands(sub: Any) -> None:
++    p = sub.add_parser("logic-demo", help="checked Horn reasoning, retraction, and semantic-loss demo")
++    p.add_argument("--json-out", default=None, help="write the standalone proof certificate")
++    p.set_defaults(func=cmd_logic_demo)
++    p = sub.add_parser("logic-solve", help="saturate a signed Horn program and export evidence")
++    p.add_argument("--program", required=True)
++    p.add_argument("--query", required=True)
++    p.add_argument("--json-out", default=None)
++    p.add_argument("--max-facts", type=int, default=20000)
++    p.add_argument("--max-rounds", type=int, default=200)
++    p.add_argument("--max-joins", type=int, default=1000000)
++    p.set_defaults(func=cmd_logic_solve)
++    p = sub.add_parser("logic-verify", help="independently replay a standalone proof certificate")
++    p.add_argument("--program", required=True)
++    p.add_argument("--certificate", required=True)
++    p.set_defaults(func=cmd_logic_verify)
++    p = sub.add_parser("logic-train-demo", help="train the actual Transformer through a symbolic bottleneck")
++    p.add_argument("--steps", type=int, default=40)
++    p.add_argument("--seed", type=int, default=7)
++    p.add_argument("--save", default=None)
++    p.add_argument("--json-out", default=None)
++    p.set_defaults(func=cmd_logic_train_demo)
++
++
++__all__ += ["Atom", "parse_atom", "HornRule", "LogicProgram", "ProofStep", "ProofCertificate",
++            "verify_proof", "VerificationReport", "LogicLimits", "DatalogEngine", "SaturationReport",
++            "BooleanTheory", "CompiledBooleanTheory", "SemanticLossResult", "NeuroSymbolicModel",
++            "ByteTokenizer", "TokenTrie", "constrained_generate", "TransformerProofPolicy",
++            "guided_prove", "GuidedProofResult", "LogicLimitError", "UnsatisfiableConstraints"]
++
++
++
+ if __name__ == "__main__":
+     raise SystemExit(main())
